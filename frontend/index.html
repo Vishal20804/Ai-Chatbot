@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Chatbot</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="sidebar-header">
+                <h2>AI Chatbot</h2>
+            </div>
+
+            <button id="new-chat-btn" class="new-chat-btn">
+                + New Chat
+            </button>
+
+            <div class="chat-history">
+                <h3>Recent Chats</h3>
+                <div id="chat-list"></div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>AI Chatbot Project</p>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Chat Section -->
+        <main class="chat-container">
+
+            <header class="chat-header">
+                <h2>AI Assistant</h2>
+                <span class="status">● Online</span>
+            </header>
+
+
+            <!-- Messages Area -->
+            <section id="chat-messages" class="chat-messages">
+
+                <div class="welcome-message">
+                    <h1>How can I help you today?</h1>
+                    <p>Ask me anything. Let's start a conversation.</p>
+                </div>
+
+            </section>
+
+
+            <!-- Message Input -->
+            <footer class="chat-input-container">
+
+                <div class="input-wrapper">
+
+                    <textarea
+                        id="user-input"
+                        placeholder="Message AI Chatbot..."
+                        rows="1"
+                    ></textarea>
+
+                    <button id="send-btn" type="button">
+                        Send
+                    </button>
+
+                </div>
+
+                <p class="input-note">
+                    AI can make mistakes. Verify important information.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="js/app.js"></script>
+
+</body>
+</html>
