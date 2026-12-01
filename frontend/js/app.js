@@ -1,48 +1,79 @@
 
-// Get HTML elements
 const userInput = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
 const chatMessages = document.getElementById("chat-messages");
 const newChatBtn = document.getElementById("new-chat-btn");
 
-// Send user message
-function sendMessage() {
+function addMessage(message, className) {
+    const messageElement = document.createElement("div");
+
+    messageElement.classList.add("message", className);
+    messageElement.textContent = message;
+
+    chatMessages.appendChild(messageElement);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    return messageElement;
+}
+
+async function sendMessage() {
     const message = userInput.value.trim();
 
-    // Don't send empty messages
     if (!message) {
         return;
     }
 
-    // Remove welcome message
     const welcomeMessage = document.querySelector(".welcome-message");
 
     if (welcomeMessage) {
         welcomeMessage.remove();
     }
 
-    // Create user message element
-    const messageElement = document.createElement("div");
+    addMessage(message, "user-message");
 
-    messageElement.classList.add("message", "user-message");
-    messageElement.textContent = message;
-
-    // Add message to chat
-    chatMessages.appendChild(messageElement);
-
-    // Clear input
     userInput.value = "";
 
-    // Scroll to latest message
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending...";
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/chat/",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Backend request failed");
+        }
+
+        const data = await response.json();
+
+        addMessage(data.reply, "bot-message");
+
+    } catch (error) {
+        console.error("Error:", error);
+
+        addMessage(
+            "Sorry, something went wrong. Please try again.",
+            "bot-message"
+        );
+
+    } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send";
+    }
 }
 
-
-// Send button click
 sendBtn.addEventListener("click", sendMessage);
 
-
-// Enter key to send message
 userInput.addEventListener("keydown", function(event) {
     if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
@@ -50,8 +81,6 @@ userInput.addEventListener("keydown", function(event) {
     }
 });
 
-
-// New Chat button
 newChatBtn.addEventListener("click", function() {
     chatMessages.innerHTML = `
         <div class="welcome-message">
@@ -60,4 +89,3 @@ newChatBtn.addEventListener("click", function() {
         </div>
     `;
 });
-
