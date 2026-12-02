@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from backend.gemini_service import generate_ai_response
+from backend.database.db import create_chat, create_tables
 
 
 logging.basicConfig(level=logging.INFO)
@@ -18,7 +19,19 @@ app = FastAPI(
     version="1.0.0"
 )
 
+@app.on_event("startup")
+def startup_event():
+    create_tables()
 
+@app.post("/api/chats")
+def create_new_chat():
+
+    chat = create_chat()
+
+    return {
+        "status": "success",
+        "chat": chat
+    }
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
@@ -34,6 +47,7 @@ app.add_middleware(
 
 # Request model
 class ChatRequest(BaseModel):
+    chat_id: int
     message: str
 
 
