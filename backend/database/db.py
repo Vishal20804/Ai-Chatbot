@@ -110,10 +110,79 @@ def save_message(chat_id, role, content):
             """,
             (chat_id, role, content)
         )
+        cursor.execute(
+            """
+            UPDATE chats
+            SET updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """,
+            (chat_id,)
+        )
 
         connection.commit()
-
         return cursor.lastrowid
+
+    finally:
+        connection.close()
+
+def chat_exists(chat_id):
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            "SELECT id FROM chats WHERE id = ?",
+            (chat_id,)
+        )
+
+        return cursor.fetchone() is not None
+
+    finally:
+        connection.close()
+
+def get_chat_history(chat_id):
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            SELECT role, content
+            FROM messages
+            WHERE chat_id = ?
+            ORDER BY id ASC
+            """,
+            (chat_id,)
+        )
+
+        messages = cursor.fetchall()
+
+        return [dict(message) for message in messages]
+
+    finally:
+        connection.close()
+
+
+def get_all_chats():
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT id, title, created_at, updated_at
+            FROM chats
+            ORDER BY updated_at DESC
+        """)
+
+        chats = cursor.fetchall()
+
+        return [dict(chat) for chat in chats]
 
     finally:
         connection.close()
