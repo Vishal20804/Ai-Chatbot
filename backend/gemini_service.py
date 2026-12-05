@@ -69,3 +69,33 @@ def generate_ai_response(chat_history: list) -> str:
       raise
 
   raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
+
+
+
+def generate_ai_response_stream(chat_history: list):
+    """Generate an AI response as a stream of text chunks."""
+
+    gemini_history = []
+
+    for message in chat_history:
+        role = "model" if message["role"] == "assistant" else message["role"]
+
+        gemini_history.append({
+            "role": role,
+            "parts": [{"text": message["content"]}],
+        })
+
+    logger.info(f"Starting Gemini streaming with model: {GEMINI_MODEL}")
+
+    response_stream = client.models.generate_content_stream(
+        model=GEMINI_MODEL,
+        contents=gemini_history,
+        config={
+            "system_instruction": SYSTEM_PROMPT,
+            "temperature": 0.7,
+        },
+    )
+
+    for chunk in response_stream:
+        if chunk.text:
+            yield chunk.text

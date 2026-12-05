@@ -1,4 +1,8 @@
-/* Global Reset */
+
+/* ========================================
+   1. GLOBAL RESET
+======================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -11,16 +15,25 @@ body {
     color: #1f2937;
 }
 
-/* Main Layout */
+
+/* ========================================
+   2. MAIN LAYOUT
+======================================== */
+
 .app-container {
     display: flex;
     height: 100vh;
     overflow: hidden;
 }
 
-/* Sidebar */
+
+/* ========================================
+   3. SIDEBAR
+======================================== */
+
 .sidebar {
     width: 260px;
+    min-width: 260px;
     background: #202123;
     color: #ffffff;
     display: flex;
@@ -49,10 +62,17 @@ body {
     background: #343541;
 }
 
+
+/* ========================================
+   4. CHAT HISTORY
+======================================== */
+
 .chat-history {
     margin-top: 30px;
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    overflow-x: visible;
 }
 
 .chat-history h3 {
@@ -62,6 +82,209 @@ body {
     text-transform: uppercase;
 }
 
+#chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+
+/* ========================================
+   5. INDIVIDUAL CHAT ITEM
+======================================== */
+
+.chat-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 6px;
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+    overflow: visible;
+}
+
+.chat-item:hover,
+.chat-item.active {
+    background: #343541;
+}
+
+
+/* ========================================
+   6. CHAT TITLE
+======================================== */
+
+.chat-title {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 8px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #ececf1;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   7. THREE DOT MENU BUTTON
+======================================== */
+
+.chat-menu-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.chat-item:hover .chat-menu-btn,
+.chat-menu-btn:focus-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.chat-menu-btn:hover {
+    background: #50515a;
+}
+
+
+/* ========================================
+   8. DROPDOWN MENU
+======================================== */
+
+.chat-dropdown {
+    position: absolute;
+    top: 38px;
+    right: 5px;
+    z-index: 9999;
+    width: 150px;
+    padding: 5px;
+    background: #25262b;
+    border: 1px solid #444;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.chat-dropdown[hidden] {
+    display: none;
+}
+
+.chat-dropdown button {
+    appearance: none;
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-dropdown button:hover {
+    background: #41424a;
+}
+
+.chat-dropdown .delete-option {
+    color: #ff6b6b;
+}
+
+
+/* ========================================
+   9. INLINE RENAME
+======================================== */
+
+.chat-item:has(.rename-container) {
+    height: auto;
+    min-height: 42px;
+    align-items: stretch;
+}
+
+.rename-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+}
+
+.chat-rename-input {
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #565869;
+    border-radius: 6px;
+    outline: none;
+    background: #202123;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.chat-rename-input:focus {
+    border-color: #8e8ea0;
+}
+
+.rename-container button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.rename-save-btn {
+    background: white;
+    color: #202123;
+}
+
+.rename-cancel-btn {
+    background: #444654;
+    color: white;
+}
+
+.rename-container button:hover {
+    opacity: 0.85;
+}
+
+.rename-container button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   10. SIDEBAR FOOTER
+======================================== */
+
 .sidebar-footer {
     border-top: 1px solid #444654;
     padding-top: 15px;
@@ -69,18 +292,27 @@ body {
     color: #a5a5b5;
 }
 
-/* Chat Container */
+
+/* ========================================
+   11. MAIN CHAT CONTAINER
+======================================== */
+
 .chat-container {
     flex: 1;
     display: flex;
     flex-direction: column;
-    background: #ffffff;
     min-width: 0;
+    background: #ffffff;
 }
 
-/* Header */
+
+/* ========================================
+   12. CHAT HEADER
+======================================== */
+
 .chat-header {
     height: 65px;
+    flex-shrink: 0;
     border-bottom: 1px solid #e5e7eb;
     display: flex;
     align-items: center;
@@ -97,9 +329,14 @@ body {
     color: #16a34a;
 }
 
-/* Messages */
+
+/* ========================================
+   13. CHAT MESSAGES
+======================================== */
+
 .chat-messages {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 30px;
     display: flex;
@@ -123,8 +360,40 @@ body {
     font-size: 15px;
 }
 
-/* Input Area */
+
+/* ========================================
+   14. MESSAGE BUBBLES
+======================================== */
+
+.message {
+    max-width: 75%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    line-height: 1.5;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user-message {
+    align-self: flex-end;
+    background: #202123;
+    color: white;
+}
+
+.bot-message {
+    align-self: flex-start;
+    background: #f0f0f0;
+    color: #202123;
+}
+
+
+/* ========================================
+   15. INPUT AREA
+======================================== */
+
 .chat-input-container {
+    flex-shrink: 0;
     padding: 20px 30px;
     border-top: 1px solid #e5e7eb;
 }
@@ -143,6 +412,7 @@ body {
 
 .input-wrapper textarea {
     flex: 1;
+    min-width: 0;
     border: none;
     outline: none;
     resize: none;
@@ -153,6 +423,7 @@ body {
 }
 
 .input-wrapper button {
+    flex-shrink: 0;
     background: #202123;
     color: white;
     border: none;
@@ -165,6 +436,11 @@ body {
     background: #343541;
 }
 
+.input-wrapper button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .input-note {
     text-align: center;
     color: #9ca3af;
@@ -172,10 +448,16 @@ body {
     margin-top: 12px;
 }
 
-/* Mobile Responsive */
+
+/* ========================================
+   16. TABLET RESPONSIVE
+======================================== */
+
 @media (max-width: 768px) {
+
     .sidebar {
-        width: 190px;
+        width: 220px;
+        min-width: 220px;
         padding: 15px;
     }
 
@@ -194,11 +476,27 @@ body {
     .welcome-message h1 {
         font-size: 23px;
     }
+
+    .chat-menu-btn {
+        opacity: 1;
+        visibility: visible;
+    }
 }
 
+
+/* ========================================
+   17. MOBILE RESPONSIVE
+======================================== */
+
 @media (max-width: 480px) {
+
+    .app-container {
+        position: relative;
+    }
+
     .sidebar {
         width: 65px;
+        min-width: 65px;
         padding: 12px 8px;
     }
 
@@ -230,31 +528,48 @@ body {
         display: none;
     }
 
+    .chat-header {
+        height: 55px;
+        padding: 0 12px;
+    }
+
+    .chat-header h2 {
+        font-size: 16px;
+    }
+
+    .chat-messages {
+        padding: 15px 10px;
+        gap: 15px;
+    }
+
+    .message {
+        max-width: 90%;
+        padding: 11px 14px;
+        font-size: 13px;
+    }
+
+    .chat-input-container {
+        padding: 10px;
+    }
+
+    .input-wrapper {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .input-wrapper textarea {
+        font-size: 14px;
+    }
+
+    .input-wrapper button {
+        padding: 9px 12px;
+    }
+
     .welcome-message h1 {
         font-size: 20px;
     }
-}
 
-/* User Message */
-.message {
-    max-width: 75%;
-    padding: 14px 18px;
-    border-radius: 12px;
-    line-height: 1.5;
-    font-size: 14px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.user-message {
-    align-self: flex-end;
-    background: #202123;
-    color: white;
-}
-
-/* Bot Message */
-.bot-message {
-    align-self: flex-start;
-    background: #f0f0f0;
-    color: #202123;
+    .welcome-message p {
+        font-size: 13px;
+    }
 }
