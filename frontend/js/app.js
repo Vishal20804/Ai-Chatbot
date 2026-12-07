@@ -287,6 +287,7 @@ async function switchChat(chatId) {
         const data = await response.json();
 
         currentChatId = chatId;
+        localStorage.setItem("currentChatId", chatId);
         chatMessages.innerHTML = "";
 
         data.messages.forEach(message => {
@@ -323,6 +324,7 @@ async function createNewChat() {
 
         // Store the new chat ID
         currentChatId = data.chat.id;
+        localStorage.setItem("currentChatId", currentChatId);
         await loadChats();
 
         // Reset chat screen
@@ -473,4 +475,20 @@ userInput.addEventListener("keydown", function(event) {
 
 newChatBtn.addEventListener("click", createNewChat);
 
-createNewChat();
+// createNewChat();
+
+async function initializeApp() {
+
+    // Load all chats in sidebar
+    await loadChats();
+
+    // Get previously opened chat ID
+    const savedChatId = localStorage.getItem("currentChatId");
+
+    // Restore previous chat
+    if (savedChatId) {
+        await switchChat(Number(savedChatId));
+    }
+}
+
+initializeApp();
