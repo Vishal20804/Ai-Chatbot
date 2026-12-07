@@ -1,4 +1,5 @@
 
+const API_BASE_URL = "https://ai-chatbot-z9yp.onrender.com";
 const userInput = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
 const chatMessages = document.getElementById("chat-messages");
@@ -21,7 +22,7 @@ async function loadChats() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/chats"
+            "API_BASE_URL/api/chats"
         );
 
         if (!response.ok) {
@@ -137,7 +138,7 @@ async function deleteChat(chatId) {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/api/chats/${chatId}`,
+            `API_BASE_URL/api/chats/${chatId}`,
             {
                 method: "DELETE"
             }
@@ -235,7 +236,7 @@ async function renameChat(chatId, oldTitle, chatItem, titleButton) {
             saveButton.disabled = true;
 
             const response = await fetch(
-                `http://127.0.0.1:8000/api/chats/${chatId}`,
+                `API_BASE_URL/api/chats/${chatId}`,
                 {
                     method: "PATCH",
                     headers: {
@@ -277,7 +278,7 @@ async function switchChat(chatId) {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/api/chats/${chatId}/messages`
+            `API_BASE_URL/api/chats/${chatId}/messages`
         );
 
         if (!response.ok) {
@@ -310,7 +311,7 @@ async function createNewChat() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/chats",
+            API_BASE_URL/api/chats",
             {
                 method: "POST"
             }
@@ -372,7 +373,7 @@ async function sendMessage() {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/chat/stream",
+            "API_BASE_URL/api/chat/stream",
             {
                 method: "POST",
                 headers: {
