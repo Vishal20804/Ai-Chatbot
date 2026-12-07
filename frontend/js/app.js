@@ -1,11 +1,18 @@
 
 const API_BASE_URL = "https://ai-chatbot-z9yp.onrender.com";
+
 const userInput = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
 const chatMessages = document.getElementById("chat-messages");
 const newChatBtn = document.getElementById("new-chat-btn");
 const chatList = document.getElementById("chat-list");
+
 let currentChatId = null;
+
+
+// ==========================================
+// ADD MESSAGE TO CHAT
+// ==========================================
 
 function addMessage(message, className) {
     const messageElement = document.createElement("div");
@@ -18,11 +25,16 @@ function addMessage(message, className) {
 
     return messageElement;
 }
-async function loadChats() {
 
+
+// ==========================================
+// LOAD ALL CHATS
+// ==========================================
+
+async function loadChats() {
     try {
         const response = await fetch(
-            "API_BASE_URL/api/chats"
+            `${API_BASE_URL}/api/chats`
         );
 
         if (!response.ok) {
@@ -35,7 +47,6 @@ async function loadChats() {
 
         data.chats.forEach(chat => {
 
-            // Main chat row
             const chatItem = document.createElement("div");
             chatItem.classList.add("chat-item");
 
@@ -73,7 +84,7 @@ async function loadChats() {
             renameButton.addEventListener("click", function(event) {
                 event.stopPropagation();
                 dropdown.hidden = true;
-                // renameChat(chat.id, chat.title);
+
                 renameChat(
                     chat.id,
                     chat.title,
@@ -91,6 +102,7 @@ async function loadChats() {
             deleteButton.addEventListener("click", function(event) {
                 event.stopPropagation();
                 dropdown.hidden = true;
+
                 deleteChat(chat.id);
             });
 
@@ -109,12 +121,9 @@ async function loadChats() {
 
                 dropdown.hidden = !dropdown.hidden;
 
-                if (!dropdown.hidden) {
-                    chatItem.style.zIndex = "1000";
-                } else {
-                    chatItem.style.zIndex = "auto";
-                }
+                chatItem.style.zIndex = dropdown.hidden ? "auto" : "1000";
             });
+
             chatItem.appendChild(titleButton);
             chatItem.appendChild(menuButton);
             chatItem.appendChild(dropdown);
@@ -126,6 +135,12 @@ async function loadChats() {
         console.error("Error loading chats:", error);
     }
 }
+
+
+// ==========================================
+// DELETE CHAT
+// ==========================================
+
 async function deleteChat(chatId) {
 
     const confirmed = confirm(
@@ -138,7 +153,7 @@ async function deleteChat(chatId) {
 
     try {
         const response = await fetch(
-            `API_BASE_URL/api/chats/${chatId}`,
+            `${API_BASE_URL}/api/chats/${chatId}`,
             {
                 method: "DELETE"
             }
@@ -148,9 +163,11 @@ async function deleteChat(chatId) {
             throw new Error("Unable to delete chat");
         }
 
-        // If deleted chat was currently open
         if (currentChatId === chatId) {
+
             currentChatId = null;
+            localStorage.removeItem("currentChatId");
+
             chatMessages.innerHTML = `
                 <div class="welcome-message">
                     <h1>How can I help you today?</h1>
@@ -159,6 +176,7 @@ async function deleteChat(chatId) {
             `;
 
             await createNewChat();
+
         } else {
             await loadChats();
         }
@@ -169,15 +187,18 @@ async function deleteChat(chatId) {
     }
 }
 
+
+// ==========================================
+// RENAME CHAT
+// ==========================================
+
 async function renameChat(chatId, oldTitle, chatItem, titleButton) {
 
-    // Create inline rename input
     const input = document.createElement("input");
     input.type = "text";
     input.value = oldTitle;
     input.classList.add("chat-rename-input");
 
-    // Save and Cancel buttons
     const saveButton = document.createElement("button");
     saveButton.textContent = "Save";
     saveButton.type = "button";
@@ -188,14 +209,11 @@ async function renameChat(chatId, oldTitle, chatItem, titleButton) {
     cancelButton.type = "button";
     cancelButton.classList.add("rename-cancel-btn");
 
-    // Hide original title
     titleButton.hidden = true;
 
-    // Hide three dots
     const menuButton = chatItem.querySelector(".chat-menu-btn");
     menuButton.hidden = true;
 
-    // Create rename container
     const renameContainer = document.createElement("div");
     renameContainer.classList.add("rename-container");
 
@@ -236,7 +254,7 @@ async function renameChat(chatId, oldTitle, chatItem, titleButton) {
             saveButton.disabled = true;
 
             const response = await fetch(
-                `API_BASE_URL/api/chats/${chatId}`,
+                `${API_BASE_URL}/api/chats/${chatId}`,
                 {
                     method: "PATCH",
                     headers: {
@@ -274,11 +292,16 @@ async function renameChat(chatId, oldTitle, chatItem, titleButton) {
     });
 }
 
+
+// ==========================================
+// SWITCH CHAT
+// ==========================================
+
 async function switchChat(chatId) {
 
     try {
         const response = await fetch(
-            `API_BASE_URL/api/chats/${chatId}/messages`
+            `${API_BASE_URL}/api/chats/${chatId}/messages`
         );
 
         if (!response.ok) {
@@ -288,7 +311,9 @@ async function switchChat(chatId) {
         const data = await response.json();
 
         currentChatId = chatId;
+
         localStorage.setItem("currentChatId", chatId);
+
         chatMessages.innerHTML = "";
 
         data.messages.forEach(message => {
@@ -307,11 +332,17 @@ async function switchChat(chatId) {
         alert("Unable to open this chat.");
     }
 }
+
+
+// ==========================================
+// CREATE NEW CHAT
+// ==========================================
+
 async function createNewChat() {
 
     try {
         const response = await fetch(
-            API_BASE_URL/api/chats",
+            `${API_BASE_URL}/api/chats`,
             {
                 method: "POST"
             }
@@ -323,12 +354,12 @@ async function createNewChat() {
 
         const data = await response.json();
 
-        // Store the new chat ID
         currentChatId = data.chat.id;
+
         localStorage.setItem("currentChatId", currentChatId);
+
         await loadChats();
 
-        // Reset chat screen
         chatMessages.innerHTML = `
             <div class="welcome-message">
                 <h1>How can I help you today?</h1>
@@ -344,10 +375,18 @@ async function createNewChat() {
     }
 }
 
+
+// ==========================================
+// SEND MESSAGE WITH STREAMING
+// ==========================================
+
 async function sendMessage() {
+
     const message = userInput.value.trim();
 
-    if (!message) return;
+    if (!message) {
+        return;
+    }
 
     if (!currentChatId) {
         alert("Please create a new chat first.");
@@ -360,7 +399,7 @@ async function sendMessage() {
         welcomeMessage.remove();
     }
 
-    // Display user's message
+    // Display user message
     addMessage(message, "user-message");
 
     userInput.value = "";
@@ -368,12 +407,12 @@ async function sendMessage() {
     sendBtn.disabled = true;
     sendBtn.textContent = "Generating...";
 
-    // Create an empty AI message
+    // Create empty AI message
     const botMessage = addMessage("", "bot-message");
 
     try {
         const response = await fetch(
-            "API_BASE_URL/api/chat/stream",
+            `${API_BASE_URL}/api/chat/stream`,
             {
                 method: "POST",
                 headers: {
@@ -386,7 +425,6 @@ async function sendMessage() {
             }
         );
 
-        // Check HTTP errors
         if (!response.ok) {
             const errorData = await response.json();
             throw new Error(errorData.detail || "Request failed");
@@ -398,40 +436,37 @@ async function sendMessage() {
 
         // Read response stream
         const reader = response.body.getReader();
-
         const decoder = new TextDecoder();
 
         let fullResponse = "";
 
         while (true) {
+
             const { done, value } = await reader.read();
 
-            if (done) break;
+            if (done) {
+                break;
+            }
 
-            // Convert bytes into text
             const chunk = decoder.decode(value, {
                 stream: true
             });
 
             fullResponse += chunk;
 
-            // Update AI message progressively
             botMessage.textContent = fullResponse;
 
-            // Keep latest text visible
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        // Process any remaining decoder data
         fullResponse += decoder.decode();
 
         botMessage.textContent = fullResponse;
 
         await loadChats();
 
-    } 
-        
-    catch (error) {
+    } catch (error) {
+
         console.error("Streaming error:", error);
 
         let errorMessage = "Something went wrong. Please try again.";
@@ -442,51 +477,51 @@ async function sendMessage() {
             errorMessage = "Gemini request limit or quota reached. Please try again later.";
         } else if (error.message.includes("503")) {
             errorMessage = "AI service is temporarily unavailable. Please try again later.";
-        } else if (error.message.includes("401") || error.message.includes("403")) {
+        } else if (
+            error.message.includes("401") ||
+            error.message.includes("403")
+        ) {
             errorMessage = "AI service authentication error. Please contact the administrator.";
         }
 
         botMessage.textContent = errorMessage;
-    }
 
-    finally {
+    } finally {
+
         sendBtn.disabled = false;
         sendBtn.textContent = "Send";
         userInput.focus();
     }
 }
 
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
 sendBtn.addEventListener("click", sendMessage);
 
 userInput.addEventListener("keydown", function(event) {
+
     if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         sendMessage();
     }
 });
 
-// newChatBtn.addEventListener("click", function() {
-//     chatMessages.innerHTML = `
-//         <div class="welcome-message">
-//             <h1>How can I help you today?</h1>
-//             <p>Ask me anything. Let's start a conversation.</p>
-//         </div>
-//     `;
-// });
-
 newChatBtn.addEventListener("click", createNewChat);
 
-// createNewChat();
+
+// ==========================================
+// INITIALIZE APPLICATION
+// ==========================================
 
 async function initializeApp() {
 
-    // Load all chats in sidebar
     await loadChats();
 
-    // Get previously opened chat ID
     const savedChatId = localStorage.getItem("currentChatId");
 
-    // Restore previous chat
     if (savedChatId) {
         await switchChat(Number(savedChatId));
     }
